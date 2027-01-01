@@ -27,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var progressView: ProgressBar
     private lateinit var timeView: TextView
     private lateinit var volumeView: TextView
+    private lateinit var volumeBigView: TextView
     private lateinit var playPauseButton: IconButton
     private lateinit var infoText: View
     private val zoneHighlight = FloatArray(2)
@@ -57,6 +58,7 @@ class MainActivity : Activity() {
         progressView = findViewById(R.id.progress)
         timeView = findViewById(R.id.time)
         volumeView = findViewById(R.id.volume)
+        volumeBigView = findViewById(R.id.volume_big)
         playPauseButton = findViewById(R.id.button_play_pause)
         infoText = findViewById(R.id.info_text)
         // 跑馬燈只在 TextView 被選取時才會動
@@ -106,6 +108,8 @@ class MainActivity : Activity() {
             val dimmed = resources.getInteger(R.integer.info_dimmed_opacity_percent) / 100f
             val highlight = maxOf(zoneHighlight[0], zoneHighlight[1])
             infoText.alpha = 1f - (1f - dimmed) * highlight
+            // 目前音量用大字浮在中間，跟喇叭圖示一起出現、一起淡出
+            volumeBigView.alpha = highlight
             // 音量數字會疊在強調色塊上，灰字看不清楚，調音量時改用亮色
             volumeView.setTextColor(
                 resources.getColor(if (highlight > 0f) R.color.text_primary else R.color.text_secondary)
@@ -140,11 +144,13 @@ class MainActivity : Activity() {
     }
 
     private fun renderVolume() {
+        val level = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
         volumeView.text = getString(
             R.string.volume_level,
-            audio.getStreamVolume(AudioManager.STREAM_MUSIC),
+            level,
             audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
         )
+        volumeBigView.text = level.toString()
     }
 
     /** 文字沒變就不重設，否則每秒一次的進度更新會讓跑馬燈一直從頭開始。 */

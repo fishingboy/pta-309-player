@@ -3,7 +3,10 @@
     <!-- 音量觸控區的喇叭虛影。濃度是不透明度的百分比，在實車螢幕上看了不合適就改這裡 -->
     <integer name="ghost_opacity_percent">5</integer>
     <!-- 按音量時，資訊文字退成虛影的濃度 -->
-    <integer name="info_dimmed_opacity_percent">12</integer>
+    <integer name="info_dimmed_opacity_percent">5</integer>
     <dimen name="ghost_icon_size">126dp</dimen>
     <dimen name="ghost_icon_margin">18dp</dimen>
+    <!-- 調音量時畫面中間的大數字 -->
+    <dimen name="volume_big_text_size">110sp</dimen>
+    <dimen name="volume_big_bottom_space">50dp</dimen>
 </resources>

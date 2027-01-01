@@ -149,6 +149,22 @@
                         android:textSize="19sp" />
                 </LinearLayout>
             </LinearLayout>
+
+            <!-- 調音量時浮在正中間的大數字，平常看不見。下方留白讓它落在進度條上面那塊的中央 -->
+            <TextView
+                android:id="@+id/volume_big"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:alpha="0"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:paddingBottom="@dimen/volume_big_bottom_space"
+                android:shadowColor="#C0000000"
+                android:shadowRadius="8"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/volume_big_text_size"
+                android:textStyle="bold" />
         </FrameLayout>
     </LinearLayout>
 
