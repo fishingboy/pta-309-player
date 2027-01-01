@@ -1,0 +1,4 @@
+# 指令稿的換行不能被 Git 轉換，否則在另一個平台上無法執行
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

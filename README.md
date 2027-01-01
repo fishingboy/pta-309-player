@@ -2,7 +2,7 @@
 
 給 ASUKA PTA-309D 車機用的音樂播放 app。車機的 Android 版本太舊，市面上的播放 app 多半已經裝不起來，所以自己寫一個：只做播放，按鈕做到開車時不用看也按得到。
 
-> 狀態：規劃中，尚未開始寫程式。
+> 狀態：專案骨架已建立，可以建出 APK；目前的畫面只顯示裝置資訊與儲存路徑，播放功能還沒做。
 
 ## 目標裝置
 
@@ -93,12 +93,32 @@ Android 版本與解析度來自車機上 Car Launcher 的「關於」畫面（2
 
 ## 開發與安裝
 
-尚未建立專案。預計流程：
+### 需要的工具
 
-1. 用 Android Studio 開啟專案，建置出 APK。
-2. 安裝到車機，擇一：
-   - 把 APK 放進 USB 隨身碟，在車機的檔案管理員點選安裝（需開啟「未知來源」）。
-   - 開啟 USB 偵錯後執行 `adb install app-debug.apk`。
+- Android Studio（內附 JDK），或只裝 Android SDK 加一份 JDK
+- Android SDK：平台 `android-36`、建置工具 `36.1.0`
+- 專案根目錄的 `local.properties` 要有 `sdk.dir`，指向 SDK 的位置；用 Android Studio 開啟專案時會自動產生，這個檔不進版控
+
+建置工具的版本：Android Gradle Plugin 9.5.3、Gradle 9.9.4（由 wrapper 自動下載）。
+
+### 建置
+
+用 Android Studio 開啟專案後直接建置，或用命令列：
+
+```
+gradlew assembleDebug
+```
+
+沒有裝獨立的 JDK 時，先把 `JAVA_HOME` 指到 Android Studio 內附的 JDK（Windows 預設在 `C:\Program Files\Android\Android Studio\jbr`）。
+
+APK 產生在 `app/build/outputs/apk/debug/app-debug.apk`。
+
+### 安裝到車機
+
+擇一：
+
+- 把 APK 放進 USB 隨身碟，在車機的檔案管理員點選安裝（需開啟「未知來源」）。
+- 開啟 USB 偵錯後執行 `adb install -r app/build/outputs/apk/debug/app-debug.apk`。
 
 ## 里程碑
 

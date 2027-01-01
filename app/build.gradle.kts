@@ -1,0 +1,35 @@
+plugins {
+    id("com.android.application")
+}
+
+android {
+    namespace = "io.github.fishingboy.pta309player"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "io.github.fishingboy.pta309player"
+        // 車機是 Android 4.2.2（API 17）
+        minSdk = 17
+        // 跟車機同一版，行為最單純；這個 app 只側載到這台車機，不上架
+        targetSdk = 17
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+
+    lint {
+        // 只側載不上架，targetSdk 過舊的檢查不適用
+        disable += setOf("ExpiredTargetSdkVersion", "OldTargetApi")
+    }
+}
+
+// 刻意不加任何相依套件：新版 AndroidX 最低要 API 21 以上，這裡只用系統內建 API
