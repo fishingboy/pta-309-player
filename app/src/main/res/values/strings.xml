@@ -12,6 +12,7 @@
     <string name="default_volume_title">預設音量</string>
     <string name="default_volume_hint">切回這個畫面時，音量如果比這個值大，會自動降回來。不會把音量調大。</string>
     <string name="default_volume_enable">開啟這個功能</string>
+    <string name="default_volume_on_source_switch">手機換播放的 app 時也套用</string>
     <string name="default_volume_save">確定</string>
     <string name="default_volume_cancel">取消</string>
     <string name="default_volume_minus">−</string>

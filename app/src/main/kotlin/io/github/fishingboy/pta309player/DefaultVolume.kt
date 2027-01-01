@@ -27,8 +27,15 @@ object DefaultVolume {
         /** 從未設定過時是 [UNSET]。 */
         val level: Int get() = prefs.getInt(KEY_LEVEL, UNSET)
 
-        fun save(enabled: Boolean, level: Int) {
-            prefs.edit().putBoolean(KEY_ENABLED, enabled).putInt(KEY_LEVEL, level).apply()
+        /** 手機換播放來源時也套用。只在 [enabled] 時有作用。 */
+        val onSourceSwitch: Boolean get() = prefs.getBoolean(KEY_ON_SOURCE_SWITCH, true)
+
+        fun save(enabled: Boolean, level: Int, onSourceSwitch: Boolean) {
+            prefs.edit()
+                .putBoolean(KEY_ENABLED, enabled)
+                .putInt(KEY_LEVEL, level)
+                .putBoolean(KEY_ON_SOURCE_SWITCH, onSourceSwitch)
+                .apply()
         }
     }
 
@@ -36,4 +43,5 @@ object DefaultVolume {
     private const val PREFS_NAME = "default_volume"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_LEVEL = "level"
+    private const val KEY_ON_SOURCE_SWITCH = "on_source_switch"
 }

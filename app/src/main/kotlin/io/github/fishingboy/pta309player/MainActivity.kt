@@ -102,6 +102,12 @@ class MainActivity : Activity() {
         clockFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED)
         registerReceiver(clockReceiver, clockFilter)
         VendorAvrcp.onChanged = { renderTrack() }
+        VendorAvrcp.onSourceSwitched = {
+            if (DefaultVolume.Settings(this).onSourceSwitch) {
+                applyDefaultVolume()
+                renderVolume()
+            }
+        }
         VendorAvrcp.resume()
         applyDefaultVolume()
         renderClock()
@@ -114,6 +120,7 @@ class MainActivity : Activity() {
         noticeAlpha = 0f
         renderBigVolumeAlpha()
         VendorAvrcp.onChanged = null
+        VendorAvrcp.onSourceSwitched = null
         VendorAvrcp.pause()
         unregisterReceiver(clockReceiver)
         unregisterReceiver(volumeReceiver)
@@ -157,7 +164,7 @@ class MainActivity : Activity() {
         infoText.alpha = 1f - (1f - dimmed) * shown
     }
 
-    /** 回到前景時，音量比預設音量大就降回來，並用大字顯示一下讓人知道音量被改了。 */
+    /** 回到前景或手機換了播放來源時，音量比預設音量大就降回來，並用大字顯示一下讓人知道音量被改了。 */
     private fun applyDefaultVolume() {
         val settings = DefaultVolume.Settings(this)
         val target = DefaultVolume.target(
@@ -186,6 +193,8 @@ class MainActivity : Activity() {
         val valueView = content.findViewById<TextView>(R.id.default_volume_value)
         val enabledBox = content.findViewById<CheckBox>(R.id.default_volume_enabled)
         enabledBox.isChecked = settings.enabled
+        val sourceSwitchBox = content.findViewById<CheckBox>(R.id.default_volume_on_source_switch)
+        sourceSwitchBox.isChecked = settings.onSourceSwitch
         valueView.text = level.toString()
         content.findViewById<View>(R.id.default_volume_minus).setOnClickListener {
             level = (level - 1).coerceAtLeast(0)
@@ -200,7 +209,7 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.default_volume_title)
             .setView(content)
-            .setPositiveButton(R.string.default_volume_save) { _, _ -> settings.save(enabledBox.isChecked, level) }
+            .setPositiveButton(R.string.default_volume_save) { _, _ -> settings.save(enabledBox.isChecked, level, sourceSwitchBox.isChecked) }
             .setNegativeButton(R.string.default_volume_cancel, null)
             .show()
     }

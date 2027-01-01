@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.SystemClock
 import android.util.Log
 import java.lang.reflect.InvocationTargetException
 
@@ -65,6 +66,11 @@ object VendorAvrcp {
     /** 曲目資訊、進度或播放狀態有變時在主執行緒呼叫。 */
     var onChanged: (() -> Unit)? = null
 
+    /** 判定手機換了播放來源時在主執行緒呼叫。這是用猜的，見 [SourceSwitchDetector]。 */
+    var onSourceSwitched: (() -> Unit)? = null
+
+    private val sourceSwitch = SourceSwitchDetector()
+
     private var manager: Any? = null
     private var receiverRegistered = false
 
@@ -89,8 +95,16 @@ object VendorAvrcp {
                         playing = intent.getIntExtra(EXTRA_PROFILE_STATE, 0) == A2DP_STREAMING
                     }
             }
-            onChanged?.invoke()
+            notifyChanged()
         }
+    }
+
+    private fun notifyChanged() {
+        onChanged?.invoke()
+        // 三個欄位都沒有時當成沒有曲目資訊
+        val parts = listOf(title, artist, album).map { it.orEmpty() }
+        val track = if (parts.all { it.isEmpty() }) "" else parts.joinToString("\u0000")
+        if (sourceSwitch.update(playing, track, SystemClock.elapsedRealtime())) onSourceSwitched?.invoke()
     }
 
     /** 取得原廠的控制物件並開始收曲目資訊。重複呼叫沒有副作用。 */
@@ -124,12 +138,14 @@ object VendorAvrcp {
         if (send(if (nowPlaying) CMD_PAUSE else CMD_PLAY)) {
             // 先照送出的指令更新，畫面不必等手機回報；手機回報後會再校正
             playing = !nowPlaying
-            onChanged?.invoke()
+            notifyChanged()
         }
     }
 
     /** 畫面回到前景時呼叫，車機從這時開始回報曲目資訊與進度。 */
     fun resume() {
+        // 離開期間車機不回報，不拿離開前的狀態來比
+        sourceSwitch.reset()
         call("notifyResume", emptyArray())
         val state = call("getA2dpSinkStateValue", emptyArray())
         if (state is Int) playing = state == A2DP_STREAMING
