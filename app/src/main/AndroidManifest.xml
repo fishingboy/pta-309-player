@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 讀取隨身碟與 SD 卡上的音樂檔 -->
+    <!-- 探測版：讀取藍牙狀態，並把報告存到隨身碟 -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <application
         android:allowBackup="false"
@@ -22,9 +24,9 @@
         </activity>
 
         <activity
-            android:name=".DeviceInfoActivity"
+            android:name=".ProbeActivity"
             android:exported="false"
-            android:label="@string/device_info_title"
+            android:label="@string/probe_title"
             android:screenOrientation="landscape" />
     </application>
 

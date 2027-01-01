@@ -1,4 +1,4 @@
-"""產生 app 圖示與通知列圖示的 PNG。
+"""產生 app 圖示的 PNG。
 
 API 17 不支援向量圖與自適應圖示，只能放各密度的點陣圖。
 只用 Python 標準函式庫，改了圖示的畫法之後重新執行：
@@ -16,7 +16,6 @@ SUPERSAMPLE = 4
 
 BACKGROUND = (0x24, 0x30, 0x3C)
 ACCENT = (0xFF, 0x8A, 0x00)
-WHITE = (0xFF, 0xFF, 0xFF)
 
 
 def in_rounded_square(x, y, radius):
@@ -41,11 +40,6 @@ def launcher_pixel(x, y):
     if in_play_triangle(x, y, 0.36, 0.74, 0.24):
         return ACCENT
     return BACKGROUND
-
-
-def notification_pixel(x, y):
-    # 通知列圖示只看透明度，一律用白色
-    return WHITE if in_play_triangle(x, y, 0.25, 0.83, 0.34) else None
 
 
 def render(size, pixel_at):
@@ -94,7 +88,6 @@ def main():
     for name, scale in DENSITIES.items():
         folder = RES / f"drawable-{name}"
         write_png(folder / "ic_launcher.png", round(48 * scale), launcher_pixel)
-        write_png(folder / "ic_stat_playing.png", round(24 * scale), notification_pixel)
 
 
 if __name__ == "__main__":

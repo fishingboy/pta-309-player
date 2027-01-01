@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PTA-309 Player</string>
-    <string name="device_info_title">裝置資訊</string>
 
     <string name="button_previous">上一首</string>
     <string name="button_next">下一首</string>
@@ -10,8 +9,9 @@
     <string name="button_volume_up">音量 +</string>
     <string name="cover_description">專輯封面</string>
 
-    <string name="scanning">正在掃描音樂…</string>
-    <string name="no_tracks">找不到音樂檔</string>
-    <string name="no_tracks_hint">插入存有音樂的隨身碟或 SD 卡，或點這裡重新掃描</string>
-    <string name="track_count">共 %1$d 首</string>
+    <string name="probe_title">探測報告</string>
+    <string name="probe_generating">正在分析車機上的程式並產生報告，約需十幾秒…</string>
+    <string name="probe_method">方法 %1$d：%2$s</string>
+    <string name="probe_hint_buttons">手機連上藍牙並播放音樂後，按按鈕看手機有沒有反應</string>
+    <string name="probe_hint_panel">點這裡換方法，長按產生報告並存到隨身碟</string>
 </resources>
