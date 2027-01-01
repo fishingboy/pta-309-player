@@ -228,9 +228,10 @@ class IconButton @JvmOverloads constructor(
 
     /** 下一首：兩個三角形加一條直線。上一首是它的左右鏡像。 */
     private fun drawSkip(canvas: Canvas) {
-        triangle(canvas, -0.5f, -0.05f, 0.4f)
-        triangle(canvas, -0.05f, 0.4f, 0.4f)
-        canvas.drawRect(0.4f, -0.4f, 0.5f, 0.4f, iconPaint)
+        // 高度和播放、暫停的圖示一樣，下排三顆看起來才一致
+        triangle(canvas, -0.5f, -0.05f, 0.45f)
+        triangle(canvas, -0.05f, 0.4f, 0.45f)
+        canvas.drawRect(0.4f, -0.45f, 0.5f, 0.45f, iconPaint)
     }
 
     /** 喇叭加上減號或加號。 */

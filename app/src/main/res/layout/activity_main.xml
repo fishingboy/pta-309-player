@@ -181,8 +181,8 @@
             android:layout_height="match_parent"
             android:layout_margin="6dp"
             android:layout_weight="1"
-            app:icon="previous"
-            app:label="@string/button_previous" />
+            android:contentDescription="@string/button_previous"
+            app:icon="previous" />
 
         <io.github.fishingboy.pta309player.IconButton
             android:id="@+id/button_play_pause"
@@ -199,7 +199,7 @@
             android:layout_height="match_parent"
             android:layout_margin="6dp"
             android:layout_weight="1"
-            app:icon="next"
-            app:label="@string/button_next" />
+            android:contentDescription="@string/button_next"
+            app:icon="next" />
     </LinearLayout>
 </LinearLayout>
