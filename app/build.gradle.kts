@@ -33,3 +33,13 @@ android {
 }
 
 // 刻意不加任何相依套件：新版 AndroidX 最低要 API 21 以上，這裡只用系統內建 API
+
+// 建置完另外複製一份檔名帶版本號、不帶 debug 的 APK，放隨身碟時比較好認。
+// 內容就是偵錯版：用偵錯金鑰簽章，側載到車機沒有差別，也不必另外管理正式的金鑰。
+val namedApk = "pta-309-player-${android.defaultConfig.versionName}.apk"
+val copyApk = tasks.register<Copy>("copyApk") {
+    from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
+    into(layout.buildDirectory.dir("dist"))
+    rename { namedApk }
+}
+tasks.matching { it.name == "assembleDebug" }.configureEach { finalizedBy(copyApk) }

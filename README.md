@@ -29,18 +29,13 @@ Android 版本與解析度來自車機上 Car Launcher 的「關於」畫面（2
 
 只有一個畫面，橫式、全螢幕。
 
-```
-┌────────────────────────────────────────────────────┐
-│                      21:30                         │
-│  🔈−                 歌名                      🔈+  │
-│ (虛影)             歌手／專輯                (虛影) │
-│ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
-│ 1:23 / 3:33                            音量 12/30  │
-├────────────────┬────────────────┬──────────────────┤
-│     上一首      │    播放／暫停    │      下一首       │
-└────────────────┴────────────────┴──────────────────┘
-   點資訊區的左半邊：音量 −　　右半邊：音量 +
-```
+![控制畫面：上排是時鐘與曲目資訊，下排是上一首、播放／暫停、下一首](docs/screenshot.png)
+
+點資訊區的左半邊是音量 −，右半邊是音量 +。按下時那半邊會變成藍色的按鈕，中間用大字顯示目前音量：
+
+![調整音量時：右半邊變成藍色的音量加按鈕，中間顯示大字的音量數字](docs/screenshot-volume.png)
+
+截圖來自 Android 4.2.2 模擬器（1024×600），曲目是範例資料；模擬器的音量上限是 15，實車是 30。
 
 設計原則：
 
@@ -102,14 +97,14 @@ gradlew assembleDebug
 
 沒有裝獨立的 JDK 時，先把 `JAVA_HOME` 指到 Android Studio 內附的 JDK（Windows 預設在 `C:\Program Files\Android\Android Studio\jbr`）。
 
-APK 產生在 `app/build/outputs/apk/debug/app-debug.apk`。
+APK 產生在 `app/build/dist/pta-309-player-<版本號>.apk`（例如 `pta-309-player-0.5.0.apk`）。
 
 ### 安裝到車機
 
 擇一：
 
 - 把 APK 放進 USB 隨身碟，在車機的檔案管理員點選安裝（需開啟「未知來源」）。
-- 開啟 USB 偵錯後執行 `adb install -r app/build/outputs/apk/debug/app-debug.apk`。
+- 開啟 USB 偵錯後執行 `adb install -r app/build/dist/pta-309-player-<版本號>.apk`。
 
 ### 重新產生 app 圖示
 
