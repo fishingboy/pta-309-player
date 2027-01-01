@@ -14,8 +14,20 @@ RES = Path(__file__).resolve().parent.parent / "app" / "src" / "main" / "res"
 DENSITIES = {"mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2.0}
 SUPERSAMPLE = 4
 
-BACKGROUND = (0x24, 0x30, 0x3C)
-ACCENT = (0xFF, 0x8A, 0x00)
+BACKGROUND = (0x18, 0x20, 0x28)
+RING = (0x2E, 0x9B, 0xFF)
+LETTERS = (0xF2, 0xF2, 0xF2)
+
+# 圓框：圓心在正中，這是線條中心的半徑與線寬
+RING_RADIUS = 0.375
+RING_WIDTH = 0.0625
+
+# 字母用多邊形畫，不依賴字型，座標是 0..1 的單位正方形
+LETTER_L = [(0.285, 0.375), (0.360, 0.375), (0.360, 0.560), (0.465, 0.560), (0.465, 0.625), (0.285, 0.625)]
+LETTER_K_STEM = [(0.495, 0.375), (0.570, 0.375), (0.570, 0.625), (0.495, 0.625)]
+LETTER_K_UPPER = [(0.570, 0.470), (0.635, 0.375), (0.722, 0.375), (0.570, 0.590)]
+LETTER_K_LOWER = [(0.598, 0.528), (0.648, 0.468), (0.735, 0.625), (0.648, 0.625)]
+LETTER_SHAPES = [LETTER_L, LETTER_K_STEM, LETTER_K_UPPER, LETTER_K_LOWER]
 
 
 def in_rounded_square(x, y, radius):
@@ -27,18 +39,28 @@ def in_rounded_square(x, y, radius):
     return (x - cx) ** 2 + (y - cy) ** 2 <= radius**2
 
 
-def in_play_triangle(x, y, left, right, half_height):
-    """尖端朝右的三角形，垂直置中。"""
-    if not (left <= x <= right):
-        return False
-    return abs(y - 0.5) <= half_height * (right - x) / (right - left)
+def in_polygon(x, y, points):
+    """射線法：從 (x, y) 往右的射線穿過邊的次數是奇數就在裡面。"""
+    inside = False
+    for (x1, y1), (x2, y2) in zip(points, points[1:] + points[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    return inside
+
+
+def in_ring(x, y):
+    distance = ((x - 0.5) ** 2 + (y - 0.5) ** 2) ** 0.5
+    return abs(distance - RING_RADIUS) <= RING_WIDTH / 2
 
 
 def launcher_pixel(x, y):
+    """深色圓角方塊，中間是藍色圓框包著白色的 LK。"""
     if not in_rounded_square(x, y, 0.2):
         return None
-    if in_play_triangle(x, y, 0.36, 0.74, 0.24):
-        return ACCENT
+    if any(in_polygon(x, y, shape) for shape in LETTER_SHAPES):
+        return LETTERS
+    if in_ring(x, y):
+        return RING
     return BACKGROUND
 
 

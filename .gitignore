@@ -23,3 +23,6 @@ Thumbs.db
 
 # 從車機帶回來的探測報告與原廠程式，不進版控
 pta309-probe/
+
+# Python 執行 tools/ 底下的腳本留下的快取
+__pycache__/
