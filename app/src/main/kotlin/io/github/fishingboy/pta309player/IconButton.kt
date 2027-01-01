@@ -1,5 +1,6 @@
 package io.github.fishingboy.pta309player
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -30,10 +31,15 @@ class IconButton @JvmOverloads constructor(
 
     private var label: String? = null
     private var repeatOnHold = false
+    private var ghost = false
 
     private val density = resources.displayMetrics.density
     private val normalColor = resources.getColor(R.color.button_normal)
     private val pressedColor = resources.getColor(R.color.button_pressed)
+    private val labelColor = resources.getColor(R.color.text_secondary)
+    private val ghostAlpha = 255 * resources.getInteger(R.integer.ghost_opacity_percent) / 100
+    private val ghostIconSize = resources.getDimension(R.dimen.ghost_icon_size)
+    private val ghostIconMargin = resources.getDimension(R.dimen.ghost_icon_margin)
 
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -45,6 +51,19 @@ class IconButton @JvmOverloads constructor(
         textAlign = Paint.Align.CENTER
         textSize = 20 * resources.displayMetrics.scaledDensity
     }
+    /**
+     * 按下的強調程度，0 是平常、1 是按著。放開後不是立刻歸零而是淡出，
+     * 否則輕點一下只亮一瞬間，開車時根本看不到有沒有按到。
+     */
+    private var highlight = 0f
+
+    /** 虛影樣式的強調程度變動時呼叫，讓畫面把資訊文字跟著淡出、淡入。 */
+    var onHighlightChanged: ((Float) -> Unit)? = null
+
+    private val fadeOut = ValueAnimator.ofFloat(1f, 0f).apply {
+        addUpdateListener { setHighlight(it.animatedValue as Float) }
+    }
+
     private val bounds = RectF()
     private val path = Path()
 
@@ -68,6 +87,7 @@ class IconButton @JvmOverloads constructor(
             icon = Icon.values()[a.getInt(R.styleable.IconButton_icon, Icon.PLAY.ordinal)]
             label = a.getString(R.styleable.IconButton_label)
             repeatOnHold = a.getBoolean(R.styleable.IconButton_repeatOnHold, false)
+            ghost = a.getBoolean(R.styleable.IconButton_ghost, false)
             a.recycle()
         }
         contentDescription = label
@@ -75,6 +95,21 @@ class IconButton @JvmOverloads constructor(
 
     override fun drawableStateChanged() {
         super.drawableStateChanged()
+        fadeOut.cancel()
+        if (isPressed) {
+            setHighlight(1f)
+        } else if (highlight > 0f) {
+            fadeOut.setFloatValues(highlight, 0f)
+            fadeOut.startDelay = if (ghost) GHOST_HOLD_MS else BUTTON_HOLD_MS
+            fadeOut.duration = FADE_MS
+            fadeOut.start()
+        }
+    }
+
+    private fun setHighlight(value: Float) {
+        if (highlight == value) return
+        highlight = value
+        if (ghost) onHighlightChanged?.invoke(value)
         invalidate()
     }
 
@@ -95,13 +130,18 @@ class IconButton @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        fadeOut.cancel()
         removeCallbacks(repeater)
         super.onDetachedFromWindow()
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (ghost) {
+            drawGhost(canvas)
+            return
+        }
         bounds.set(0f, 0f, width.toFloat(), height.toFloat())
-        backgroundPaint.color = if (isPressed) pressedColor else normalColor
+        backgroundPaint.color = blend(normalColor, pressedColor, highlight)
         val radius = 12 * density
         canvas.drawRoundRect(bounds, radius, radius, backgroundPaint)
 
@@ -117,8 +157,36 @@ class IconButton @JvmOverloads constructor(
         canvas.restore()
 
         if (text != null) {
+            // 底色變成強調色時，灰色的字會看不清楚
+            labelPaint.color = blend(labelColor, iconPaint.color, highlight)
             canvas.drawText(text, width / 2f, height - labelPaint.textSize * 0.8f, labelPaint)
         }
+    }
+
+    /**
+     * 虛影樣式：平常只有一個很淡的圖示，靠在外側；按下時圖示變成實體，放開後淡回虛影。
+     * 音量加靠右，其餘靠左。
+     */
+    private fun drawGhost(canvas: Canvas) {
+        val alignRight = icon == Icon.VOLUME_UP
+        val centerX = ghostIconMargin + ghostIconSize / 2f
+        canvas.save()
+        // 略高於正中，讓出下方的進度條
+        canvas.translate(if (alignRight) width - centerX else centerX, height * GHOST_ICON_CENTER_Y)
+        canvas.scale(ghostIconSize, ghostIconSize)
+        iconPaint.alpha = (ghostAlpha + (255 - ghostAlpha) * highlight).toInt()
+        drawIcon(canvas)
+        iconPaint.alpha = 255
+        canvas.restore()
+    }
+
+    private fun blend(from: Int, to: Int, ratio: Float): Int {
+        fun channel(shift: Int): Int {
+            val a = (from shr shift) and 0xFF
+            val b = (to shr shift) and 0xFF
+            return (a + (b - a) * ratio).toInt() shl shift
+        }
+        return channel(24) or channel(16) or channel(8) or channel(0)
     }
 
     private fun drawIcon(canvas: Canvas) {
@@ -166,12 +234,36 @@ class IconButton @JvmOverloads constructor(
         path.close()
         canvas.drawPath(path, iconPaint)
 
-        canvas.drawRect(0.12f, -0.05f, 0.5f, 0.05f, iconPaint)
-        if (plus) canvas.drawRect(0.26f, -0.19f, 0.36f, 0.19f, iconPaint)
+        if (!plus) {
+            canvas.drawRect(0.12f, -0.05f, 0.5f, 0.05f, iconPaint)
+            return
+        }
+        // 加號畫成一整個十字形。用兩個矩形疊起來的話，半透明時交叉處顏色會比較深
+        path.reset()
+        path.moveTo(0.26f, -0.19f)
+        path.lineTo(0.36f, -0.19f)
+        path.lineTo(0.36f, -0.05f)
+        path.lineTo(0.5f, -0.05f)
+        path.lineTo(0.5f, 0.05f)
+        path.lineTo(0.36f, 0.05f)
+        path.lineTo(0.36f, 0.19f)
+        path.lineTo(0.26f, 0.19f)
+        path.lineTo(0.26f, 0.05f)
+        path.lineTo(0.12f, 0.05f)
+        path.lineTo(0.12f, -0.05f)
+        path.lineTo(0.26f, -0.05f)
+        path.close()
+        canvas.drawPath(path, iconPaint)
     }
 
     private companion object {
         const val REPEAT_DELAY_MS = 450L
         const val REPEAT_INTERVAL_MS = 150L
+        const val GHOST_ICON_CENTER_Y = 0.42f
+
+        // 放開後先停一下再淡出。音量的圖示停久一點，連點時才不會一直閃
+        const val BUTTON_HOLD_MS = 120L
+        const val GHOST_HOLD_MS = 450L
+        const val FADE_MS = 300L
     }
 }

@@ -13,5 +13,7 @@
         <attr name="label" format="string" />
         <!-- 按住不放時連續觸發，給音量鍵用 -->
         <attr name="repeatOnHold" format="boolean" />
+        <!-- 虛影樣式：沒有外框，只畫淡淡的圖示，給疊在資訊區上的音量觸控區用 -->
+        <attr name="ghost" format="boolean" />
     </declare-styleable>
 </resources>

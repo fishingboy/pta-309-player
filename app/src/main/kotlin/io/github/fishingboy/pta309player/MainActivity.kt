@@ -28,6 +28,8 @@ class MainActivity : Activity() {
     private lateinit var timeView: TextView
     private lateinit var volumeView: TextView
     private lateinit var playPauseButton: IconButton
+    private lateinit var infoText: View
+    private val zoneHighlight = FloatArray(2)
 
     private lateinit var audio: AudioManager
 
@@ -56,14 +58,15 @@ class MainActivity : Activity() {
         timeView = findViewById(R.id.time)
         volumeView = findViewById(R.id.volume)
         playPauseButton = findViewById(R.id.button_play_pause)
+        infoText = findViewById(R.id.info_text)
         // 跑馬燈只在 TextView 被選取時才會動
         titleView.isSelected = true
 
         findViewById<View>(R.id.button_previous).setOnClickListener { VendorAvrcp.send(VendorAvrcp.CMD_PREVIOUS) }
         findViewById<View>(R.id.button_next).setOnClickListener { VendorAvrcp.send(VendorAvrcp.CMD_NEXT) }
         playPauseButton.setOnClickListener { VendorAvrcp.togglePlayPause() }
-        findViewById<View>(R.id.button_volume_down).setOnClickListener { adjustVolume(AudioManager.ADJUST_LOWER) }
-        findViewById<View>(R.id.button_volume_up).setOnClickListener { adjustVolume(AudioManager.ADJUST_RAISE) }
+        bindVolumeZone(R.id.button_volume_down, AudioManager.ADJUST_LOWER)
+        bindVolumeZone(R.id.button_volume_up, AudioManager.ADJUST_RAISE)
 
         VendorAvrcp.connect(this)
     }
@@ -88,6 +91,21 @@ class MainActivity : Activity() {
         unregisterReceiver(clockReceiver)
         unregisterReceiver(volumeReceiver)
         super.onPause()
+    }
+
+    /**
+     * 音量觸控區按下時，喇叭圖示從虛影變成實體，時鐘與曲目文字則退成虛影，
+     * 放開後一起恢復。兩區各自記錄強調程度，取較大的那個，連續換邊按也不會閃。
+     */
+    private fun bindVolumeZone(id: Int, direction: Int) {
+        val zone = findViewById<IconButton>(id)
+        val index = if (direction > 0) 1 else 0
+        zone.setOnClickListener { adjustVolume(direction) }
+        zone.onHighlightChanged = { value ->
+            zoneHighlight[index] = value
+            val dimmed = resources.getInteger(R.integer.info_dimmed_opacity_percent) / 100f
+            infoText.alpha = 1f - (1f - dimmed) * maxOf(zoneHighlight[0], zoneHighlight[1])
+        }
     }
 
     private fun adjustVolume(direction: Int) {

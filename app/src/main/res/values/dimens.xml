@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 音量觸控區的喇叭虛影。濃度是不透明度的百分比，在實車螢幕上看了不合適就改這裡 -->
+    <integer name="ghost_opacity_percent">5</integer>
+    <!-- 按音量時，資訊文字退成虛影的濃度 -->
+    <integer name="info_dimmed_opacity_percent">12</integer>
+    <dimen name="ghost_icon_size">126dp</dimen>
+    <dimen name="ghost_icon_margin">18dp</dimen>
+    <!-- 資訊區的文字要避開兩側的虛影 -->
+    <dimen name="info_text_side_margin">150dp</dimen>
+</resources>

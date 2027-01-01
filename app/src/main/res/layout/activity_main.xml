@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 上排：音量減、資訊區（時鐘與曲目）、音量加；下排：上一首、播放／暫停、下一首。
+<!-- 上排：整塊資訊區（時鐘與曲目），左半邊點了是音量減、右半邊是音量加；
+     下排：上一首、播放／暫停、下一首，三顆等寬。
      尺寸全用比例，車機的狀態列佔掉多少高度都排得下。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -16,127 +17,137 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
 
-        <io.github.fishingboy.pta309player.IconButton
-            android:id="@+id/button_volume_down"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_margin="6dp"
-            android:layout_weight="1"
-            app:icon="volumeDown"
-            app:label="@string/button_volume_down"
-            app:repeatOnHold="true" />
-
-        <LinearLayout
+        <!-- 資訊區疊兩層：底下是左右各半的音量觸控區，上面是不攔截觸控的文字。
+             文字在上層才不會被虛影或按下的色塊蓋住。 -->
+        <FrameLayout
             android:id="@+id/info_panel"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_margin="6dp"
-            android:layout_weight="2.2"
-            android:background="@drawable/panel_background"
-            android:orientation="vertical"
-            android:paddingLeft="14dp"
-            android:paddingRight="14dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="10dp">
-
-            <TextView
-                android:id="@+id/clock"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:singleLine="true"
-                android:textColor="@color/accent"
-                android:textSize="36sp"
-                android:textStyle="bold" />
+            android:background="@drawable/panel_background">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
+                android:layout_height="match_parent"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
-                <LinearLayout
+                <io.github.fishingboy.pta309player.IconButton
+                    android:id="@+id/button_volume_down"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
+                    android:contentDescription="@string/button_volume_down"
+                    app:ghost="true"
+                    app:icon="volumeDown"
+                    app:repeatOnHold="true" />
+
+                <io.github.fishingboy.pta309player.IconButton
+                    android:id="@+id/button_volume_up"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/button_volume_up"
+                    app:ghost="true"
+                    app:icon="volumeUp"
+                    app:repeatOnHold="true" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingBottom="10dp"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp"
+                android:paddingTop="4dp">
+
+                <LinearLayout
+                    android:id="@+id/info_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginLeft="@dimen/info_text_side_margin"
+                    android:layout_marginRight="@dimen/info_text_side_margin"
+                    android:layout_weight="1"
+                    android:gravity="center"
                     android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/clock"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:singleLine="true"
+                        android:textColor="@color/accent"
+                        android:textSize="42sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/title"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="marquee"
+                        android:gravity="center"
                         android:marqueeRepeatLimit="marquee_forever"
                         android:singleLine="true"
                         android:textColor="@color/text_primary"
-                        android:textSize="30sp"
+                        android:textSize="32sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/artist"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
                         android:ellipsize="end"
+                        android:gravity="center"
                         android:singleLine="true"
                         android:textColor="@color/text_primary"
-                        android:textSize="20sp" />
+                        android:textSize="21sp" />
 
                     <TextView
                         android:id="@+id/album"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
                         android:ellipsize="end"
+                        android:gravity="center"
                         android:singleLine="true"
                         android:textColor="@color/text_secondary"
-                        android:textSize="18sp" />
+                        android:textSize="19sp" />
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/progress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="10dp"
+                    android:max="1000"
+                    android:progressDrawable="@drawable/progress_bar" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/time"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:singleLine="true"
+                        android:textColor="@color/text_primary"
+                        android:textSize="19sp" />
+
+                    <TextView
+                        android:id="@+id/volume"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="19sp" />
                 </LinearLayout>
             </LinearLayout>
-
-            <ProgressBar
-                android:id="@+id/progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="10dp"
-                android:layout_marginTop="8dp"
-                android:max="1000"
-                android:progressDrawable="@drawable/progress_bar" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/time"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:singleLine="true"
-                    android:textColor="@color/text_primary"
-                    android:textSize="20sp" />
-
-                <TextView
-                    android:id="@+id/volume"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="20sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <io.github.fishingboy.pta309player.IconButton
-            android:id="@+id/button_volume_up"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_margin="6dp"
-            android:layout_weight="1"
-            app:icon="volumeUp"
-            app:label="@string/button_volume_up"
-            app:repeatOnHold="true" />
+        </FrameLayout>
     </LinearLayout>
 
     <LinearLayout
@@ -160,7 +171,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_margin="6dp"
-            android:layout_weight="2.2"
+            android:layout_weight="1"
             android:contentDescription="@string/button_play_pause"
             app:icon="play" />
 
