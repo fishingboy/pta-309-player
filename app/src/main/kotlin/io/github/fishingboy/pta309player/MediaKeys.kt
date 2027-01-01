@@ -12,12 +12,18 @@ import java.lang.reflect.InvocationTargetException
 /**
  * 對「目前在播放的東西」送出控制指令。
  *
- * Android 4.2.2 沒有公開的 API 可以控制藍牙來源，所以提供三種方法逐一試，
- * 看車機的藍牙程式會接哪一種。每次嘗試的結果都寫進 [ProbeLog]。
+ * Android 4.2.2 沒有公開的 API 可以控制藍牙來源，所以提供幾種方法逐一試，
+ * 看車機的藍牙程式會接哪一種。實測標準的三種都沒用，要靠原廠的方法。每次嘗試的結果都寫進 [ProbeLog]。
  */
 object MediaKeys {
 
     enum class Method(val label: String) {
+        /** 用原廠藍牙程式自己的控制物件對手機下指令，見 [VendorAvrcp]。 */
+        VENDOR("原廠藍牙指令"),
+
+        /** 送原廠藍牙音樂畫面在聽的廣播，畫面沒開就沒人收，也只認得上下一首。 */
+        VENDOR_BROADCAST("原廠藍牙音樂廣播"),
+
         /** 直接廣播 ACTION_MEDIA_BUTTON，所有宣告要收媒體按鍵的程式都會收到。 */
         BROADCAST("媒體按鍵廣播"),
 
@@ -30,6 +36,16 @@ object MediaKeys {
 
     fun sendMediaKey(context: Context, method: Method, keyCode: Int) {
         when (method) {
+            Method.VENDOR -> when (keyCode) {
+                KeyEvent.KEYCODE_MEDIA_PREVIOUS -> VendorAvrcp.send(VendorAvrcp.CMD_PREVIOUS)
+                KeyEvent.KEYCODE_MEDIA_NEXT -> VendorAvrcp.send(VendorAvrcp.CMD_NEXT)
+                else -> VendorAvrcp.togglePlayPause()
+            }
+            Method.VENDOR_BROADCAST -> attempt("送出 ${VendorAvrcp.ACTION_BTMUSIC_KEY}") {
+                context.sendBroadcast(
+                    Intent(VendorAvrcp.ACTION_BTMUSIC_KEY).putExtra(VendorAvrcp.EXTRA_BTMUSIC_KEY_CODE, keyCode),
+                )
+            }
             Method.BROADCAST -> attempt("送出 ACTION_MEDIA_BUTTON 廣播") {
                 for (event in downAndUp(keyCode)) {
                     val intent = Intent(Intent.ACTION_MEDIA_BUTTON).putExtra(Intent.EXTRA_KEY_EVENT, event)
@@ -49,7 +65,7 @@ object MediaKeys {
     fun adjustVolume(context: Context, method: Method, direction: Int) {
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         when (method) {
-            Method.BROADCAST -> attempt("adjustStreamVolume(STREAM_MUSIC)") {
+            Method.VENDOR, Method.VENDOR_BROADCAST, Method.BROADCAST -> attempt("adjustStreamVolume(STREAM_MUSIC)") {
                 audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI)
             }
             Method.INJECT -> inject(

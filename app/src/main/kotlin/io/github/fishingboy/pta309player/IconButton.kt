@@ -60,6 +60,9 @@ class IconButton @JvmOverloads constructor(
     init {
         isClickable = true
         isFocusable = true
+        // 舊版硬體加速會先把 Path 以原始大小（這裡只有 1px）畫成貼圖再放大，
+        // 結果三角形整個不見，所以改用軟體繪圖。
+        setLayerType(LAYER_TYPE_SOFTWARE, null)
         if (attrs != null) {
             val a = context.obtainStyledAttributes(attrs, R.styleable.IconButton)
             icon = Icon.values()[a.getInt(R.styleable.IconButton_icon, Icon.PLAY.ordinal)]

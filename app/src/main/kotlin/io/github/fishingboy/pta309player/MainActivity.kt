@@ -13,7 +13,7 @@ import android.widget.TextView
 
 /**
  * 探測版的主畫面。五顆按鈕用目前選的方法送出控制指令，
- * 中間顯示方法、最近的紀錄與音訊狀態，用來找出哪種方法控制得了藍牙播放。
+ * 中間顯示曲目資訊、方法與最近的紀錄，用來找出哪種方法控制得了藍牙播放。
  */
 class MainActivity : Activity() {
 
@@ -21,10 +21,11 @@ class MainActivity : Activity() {
     private lateinit var artistView: TextView
     private lateinit var albumView: TextView
     private lateinit var timeView: TextView
+    private lateinit var statusView: TextView
 
     private lateinit var audio: AudioManager
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var method = MediaKeys.Method.BROADCAST
+    private var method = MediaKeys.Method.VENDOR
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,6 +36,7 @@ class MainActivity : Activity() {
         artistView = findViewById(R.id.artist)
         albumView = findViewById(R.id.album)
         timeView = findViewById(R.id.time)
+        statusView = findViewById(R.id.status)
         // 跑馬燈只在 TextView 被選取時才會動
         titleView.isSelected = true
         // 探測版沒有封面與進度，空間留給文字
@@ -59,17 +61,22 @@ class MainActivity : Activity() {
         }
 
         ProbeLog.start(this)
+        VendorAvrcp.connect(this)
         ProbeReport.startPackageScan(this)
     }
 
     override fun onResume() {
         super.onResume()
         ProbeLog.onChanged = { render() }
+        VendorAvrcp.onChanged = { render() }
+        VendorAvrcp.resume()
         render()
     }
 
     override fun onPause() {
         ProbeLog.onChanged = null
+        VendorAvrcp.onChanged = null
+        VendorAvrcp.pause()
         super.onPause()
     }
 
@@ -110,11 +117,18 @@ class MainActivity : Activity() {
     }
 
     private fun render() {
-        val recent = ProbeLog.snapshot().takeLast(2)
-        titleView.text = getString(R.string.probe_method, method.ordinal + 1, method.label)
-        artistView.text = recent.lastOrNull() ?: getString(R.string.probe_hint_buttons)
-        albumView.text = if (recent.size >= 2) recent[0] else getString(R.string.probe_hint_panel)
-        timeView.text = audioState()
+        val track = VendorAvrcp.track
+        val playing = when (VendorAvrcp.playing) {
+            true -> getString(R.string.probe_playing)
+            false -> getString(R.string.probe_paused)
+            null -> getString(R.string.probe_state_unknown)
+        }
+        titleView.text = track?.title?.takeIf { it.isNotEmpty() } ?: getString(R.string.probe_no_track)
+        artistView.text = listOfNotNull(track?.artist, track?.album).filter { it.isNotEmpty() }
+            .joinToString("　").ifEmpty { getString(R.string.probe_hint_panel) }
+        albumView.text = getString(R.string.probe_method, method.ordinal + 1, method.label) + "　" + playing
+        timeView.text = ProbeLog.snapshot().lastOrNull() ?: getString(R.string.probe_hint_buttons)
+        statusView.text = "${audio.getStreamVolume(AudioManager.STREAM_MUSIC)}/${audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)}"
     }
 
     private companion object {

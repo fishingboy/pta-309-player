@@ -3,6 +3,8 @@
 
     <!-- 探測版：讀取藍牙狀態，並把報告存到隨身碟 -->
     <uses-permission android:name="android.permission.BLUETOOTH" />
+    <!-- 原廠的藍牙控制物件可能會檢查這個權限 -->
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 

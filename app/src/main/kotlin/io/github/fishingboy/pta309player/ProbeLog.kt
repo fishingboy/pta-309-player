@@ -46,7 +46,9 @@ object ProbeLog {
         "android.media.MASTER_MUTE_CHANGED_ACTION",
         "android.media.AUDIO_BECOMING_NOISY",
         Intent.ACTION_MEDIA_BUTTON,
-    )
+    ) + VendorAvrcp.ACTIONS
+
+    private val MAC_ADDRESS = Regex("(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")
 
     private val lines = ArrayList<String>()
     private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
@@ -110,7 +112,7 @@ object ProbeLog {
             is LongArray -> value.joinToString(prefix = "[", postfix = "]")
             is Array<*> -> value.joinToString(prefix = "[", postfix = "]")
             else -> value.toString()
-        }
+        }.let { MAC_ADDRESS.replace(it, "（藍牙位址）") }
         return if (text.length > MAX_VALUE_LENGTH) text.substring(0, MAX_VALUE_LENGTH) + "…" else text
     }
 

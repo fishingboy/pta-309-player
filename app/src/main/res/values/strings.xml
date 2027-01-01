@@ -12,6 +12,10 @@
     <string name="probe_title">探測報告</string>
     <string name="probe_generating">正在分析車機上的程式並產生報告，約需十幾秒…</string>
     <string name="probe_method">方法 %1$d：%2$s</string>
+    <string name="probe_no_track">（還沒收到曲目資訊）</string>
+    <string name="probe_playing">播放中</string>
+    <string name="probe_paused">已暫停</string>
+    <string name="probe_state_unknown">播放狀態不明</string>
     <string name="probe_hint_buttons">手機連上藍牙並播放音樂後，按按鈕看手機有沒有反應</string>
     <string name="probe_hint_panel">點這裡換方法，長按產生報告並存到隨身碟</string>
 </resources>

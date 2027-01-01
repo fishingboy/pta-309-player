@@ -23,6 +23,8 @@ object ProbeReport {
     private const val FOLDER = "pta309-probe"
     private const val MAX_APK_BYTES = 25L * 1024 * 1024
     private const val MAX_EXPORT_BYTES = 80L * 1024 * 1024
+    private val FRAMEWORK = File("/system/framework")
+    private val FRAMEWORK_KEYWORDS = listOf("bluetooth", "autochips", "atc", "asuka", "avrcp", "bt")
 
     private val scanStarted = AtomicBoolean(false)
 
@@ -88,7 +90,9 @@ object ProbeReport {
         section(out, "音訊狀態", audioLines(context))
         section(out, "藍牙", bluetoothLines())
         section(out, "會收媒體按鍵的程式", mediaButtonReceiverLines(context))
+        section(out, "原廠藍牙控制類別", VendorAvrcp.reportLines())
         section(out, "操作與廣播紀錄", ProbeLog.snapshot())
+        section(out, "系統函式庫", frameworkLines())
         section(out, "執行中的服務", runningServiceLines(context))
         section(out, "相關程式的元件與 intent filter", componentLines(all))
         section(
@@ -112,8 +116,9 @@ object ProbeReport {
             try {
                 if (!folder.isDirectory && !folder.mkdirs()) throw IOException("無法建立資料夾")
                 File(folder, "report.txt").writeText(report, Charsets.UTF_8)
-                val copied = copyApks(exports, File(folder, "apk"))
-                results += "已存到 ${folder.path}（報告，加上 $copied 個 APK 相關檔案）"
+                val copied = copyApks(exports, File(folder, "apk")) +
+                    copyApks(frameworkCandidates(), File(folder, "framework"))
+                results += "已存到 ${folder.path}（報告，加上 $copied 個程式檔）"
             } catch (e: IOException) {
                 results += "無法寫入 ${root.path}：${e.message}"
             } catch (e: SecurityException) {
@@ -123,6 +128,23 @@ object ProbeReport {
         if (results.isEmpty()) results += "找不到可用的儲存空間"
         return results
     }
+
+    /** 系統函式庫的清單。原廠的藍牙控制類別就在其中一個檔案裡。 */
+    private fun frameworkLines(): List<String> {
+        val lines = ArrayList<String>()
+        lines += "BOOTCLASSPATH：${System.getenv("BOOTCLASSPATH")}"
+        for (file in FRAMEWORK.listFiles().orEmpty().sortedBy { it.name }) {
+            lines += "${file.name}　${file.length()} bytes"
+        }
+        return lines
+    }
+
+    /** 名稱看起來跟藍牙或車機廠商有關的系統函式庫，複製出來備查。 */
+    private fun frameworkCandidates(): List<File> =
+        FRAMEWORK.listFiles().orEmpty()
+            .filter { f -> FRAMEWORK_KEYWORDS.any { f.name.contains(it, ignoreCase = true) } }
+            .filter { it.isFile && it.canRead() && it.length() <= MAX_APK_BYTES }
+            .sortedBy { it.length() }
 
     /** 要複製出來分析的檔案：藍牙程式，以及會收媒體按鍵的程式。 */
     private fun exportCandidates(context: Context): List<File> {
@@ -140,7 +162,7 @@ object ProbeReport {
 
     private fun copyApks(files: List<File>, folder: File): Int {
         if (files.isEmpty()) return 0
-        if (!folder.isDirectory && !folder.mkdirs()) throw IOException("無法建立 apk 資料夾")
+        if (!folder.isDirectory && !folder.mkdirs()) throw IOException("無法建立 ${folder.name} 資料夾")
         var total = 0L
         var count = 0
         for (file in files) {
