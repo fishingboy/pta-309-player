@@ -7,7 +7,7 @@
     <string name="button_play_pause">播放／暫停</string>
     <string name="button_volume_down">音量 −</string>
     <string name="button_volume_up">音量 +</string>
-    <string name="volume_level">音量 %1$d/%2$d</string>
+    <string name="volume_level">音量 %1$02d / %2$02d</string>
 
     <string name="default_volume_title">預設音量</string>
     <string name="default_volume_hint">切回這個畫面時，音量如果比這個值大，會自動降回來。不會把音量調大。</string>
