@@ -9,4 +9,9 @@
     <string name="button_volume_down">音量 −</string>
     <string name="button_volume_up">音量 +</string>
     <string name="cover_description">專輯封面</string>
+
+    <string name="scanning">正在掃描音樂…</string>
+    <string name="no_tracks">找不到音樂檔</string>
+    <string name="no_tracks_hint">插入存有音樂的隨身碟或 SD 卡，或點這裡重新掃描</string>
+    <string name="track_count">共 %1$d 首</string>
 </resources>
