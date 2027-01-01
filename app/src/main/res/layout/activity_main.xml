@@ -165,6 +165,15 @@
                 android:textColor="@color/text_primary"
                 android:textSize="@dimen/volume_big_text_size"
                 android:textStyle="bold" />
+
+            <!-- 長按右下角的音量數字可以設定預設音量。音量數字本身太小，
+                 另外放一塊看不見的區域來接長按，才不用把那一排撐高。 -->
+            <View
+                android:id="@+id/volume_settings_target"
+                android:layout_width="190dp"
+                android:layout_height="56dp"
+                android:layout_gravity="bottom|right"
+                android:contentDescription="@string/default_volume_title" />
         </FrameLayout>
     </LinearLayout>
 

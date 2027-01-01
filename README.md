@@ -21,6 +21,7 @@ Android 版本與解析度來自車機上 Car Launcher 的「關於」畫面（2
 
 - 下排三個特大按鈕：上一首、播放／暫停、下一首
 - 上排整塊是資訊區，點左半邊音量減少、點右半邊音量加大，按住可連續調整
+- 預設音量：切回這個畫面時，音量如果比設定的值大就自動降回來（不會調大）。長按右下角的音量數字可以設定，預設關閉
 - 畫面中間顯示時鐘、歌名、歌手、專輯、播放進度與音量
 - 播放／暫停鈕的圖示跟著實際狀態切換，在手機上操作也會同步
 - 控制對象是手機經由藍牙播放的聲音，不是車機上的檔案
@@ -97,7 +98,7 @@ gradlew assembleDebug
 
 沒有裝獨立的 JDK 時，先把 `JAVA_HOME` 指到 Android Studio 內附的 JDK（Windows 預設在 `C:\Program Files\Android\Android Studio\jbr`）。
 
-APK 產生在 `app/build/dist/pta-309-player-<版本號>.apk`（例如 `pta-309-player-0.5.0.apk`）。
+APK 產生在 `app/build/dist/pta-309-player-<版本號>.apk`（例如 `pta-309-player-0.6.0.apk`）。
 
 ### 安裝到車機
 

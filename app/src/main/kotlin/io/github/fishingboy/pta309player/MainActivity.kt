@@ -1,6 +1,8 @@
 package io.github.fishingboy.pta309player
 
+import android.animation.ValueAnimator
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -10,6 +12,7 @@ import android.graphics.drawable.LayerDrawable
 import android.media.AudioManager
 import android.os.Bundle
 import android.view.View
+import android.widget.CheckBox
 import android.widget.ProgressBar
 import android.widget.TextView
 import java.text.SimpleDateFormat
@@ -33,6 +36,17 @@ class MainActivity : Activity() {
     private lateinit var playPauseButton: IconButton
     private lateinit var infoText: View
     private val zoneHighlight = FloatArray(2)
+
+    /** 預設音量把音量降下來時，大字音量自己顯示一下的程度；和音量觸控區的強調程度取較大值。 */
+    private var noticeAlpha = 0f
+    private val noticeFade = ValueAnimator.ofFloat(1f, 0f).apply {
+        startDelay = NOTICE_HOLD_MS
+        duration = NOTICE_FADE_MS
+        addUpdateListener {
+            noticeAlpha = it.animatedValue as Float
+            renderBigVolumeAlpha()
+        }
+    }
 
     private lateinit var audio: AudioManager
 
@@ -72,6 +86,11 @@ class MainActivity : Activity() {
         bindVolumeZone(R.id.button_volume_down, AudioManager.ADJUST_LOWER)
         bindVolumeZone(R.id.button_volume_up, AudioManager.ADJUST_RAISE)
 
+        findViewById<View>(R.id.volume_settings_target).setOnLongClickListener {
+            showDefaultVolumeDialog()
+            true
+        }
+
         VendorAvrcp.connect(this)
     }
 
@@ -84,12 +103,16 @@ class MainActivity : Activity() {
         registerReceiver(clockReceiver, clockFilter)
         VendorAvrcp.onChanged = { renderTrack() }
         VendorAvrcp.resume()
+        applyDefaultVolume()
         renderClock()
         renderTrack()
         renderVolume()
     }
 
     override fun onPause() {
+        noticeFade.cancel()
+        noticeAlpha = 0f
+        renderBigVolumeAlpha()
         VendorAvrcp.onChanged = null
         VendorAvrcp.pause()
         unregisterReceiver(clockReceiver)
@@ -107,11 +130,9 @@ class MainActivity : Activity() {
         zone.setOnClickListener { adjustVolume(direction) }
         zone.onHighlightChanged = { value ->
             zoneHighlight[index] = value
-            val dimmed = resources.getInteger(R.integer.info_dimmed_opacity_percent) / 100f
             val highlight = maxOf(zoneHighlight[0], zoneHighlight[1])
-            infoText.alpha = 1f - (1f - dimmed) * highlight
             // 目前音量用大字浮在中間，跟喇叭圖示一起出現、一起淡出
-            volumeBigView.alpha = highlight
+            renderBigVolumeAlpha()
             // 音量數字會疊在強調色塊上，灰字看不清楚，調音量時改用亮色
             // 進度條已播放的那段和色塊同色，疊在一起會看不見，調音量時改成白色
             val played = (progressView.progressDrawable as? LayerDrawable)
@@ -126,6 +147,62 @@ class MainActivity : Activity() {
                 resources.getColor(if (highlight > 0f) R.color.text_primary else R.color.text_secondary)
             )
         }
+    }
+
+    /** 大字音量出現多少，時鐘與曲目文字就退淡多少，兩者疊在一起才讀得出來。 */
+    private fun renderBigVolumeAlpha() {
+        val shown = maxOf(zoneHighlight[0], zoneHighlight[1], noticeAlpha)
+        val dimmed = resources.getInteger(R.integer.info_dimmed_opacity_percent) / 100f
+        volumeBigView.alpha = shown
+        infoText.alpha = 1f - (1f - dimmed) * shown
+    }
+
+    /** 回到前景時，音量比預設音量大就降回來，並用大字顯示一下讓人知道音量被改了。 */
+    private fun applyDefaultVolume() {
+        val settings = DefaultVolume.Settings(this)
+        val target = DefaultVolume.target(
+            settings.enabled,
+            settings.level,
+            audio.getStreamVolume(AudioManager.STREAM_MUSIC),
+            audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+        ) ?: return
+        // 旗標 0：不叫出系統自己的音量面板
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+        noticeFade.cancel()
+        noticeAlpha = 1f
+        renderBigVolumeAlpha()
+        noticeFade.start()
+    }
+
+    private fun showDefaultVolumeDialog() {
+        val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val settings = DefaultVolume.Settings(this)
+        // 沒設定過就從目前的音量開始調
+        val saved = settings.level
+        var level = (if (saved != DefaultVolume.UNSET) saved else audio.getStreamVolume(AudioManager.STREAM_MUSIC))
+            .coerceIn(0, max)
+
+        val content = layoutInflater.inflate(R.layout.dialog_default_volume, null)
+        val valueView = content.findViewById<TextView>(R.id.default_volume_value)
+        val enabledBox = content.findViewById<CheckBox>(R.id.default_volume_enabled)
+        enabledBox.isChecked = settings.enabled
+        valueView.text = level.toString()
+        content.findViewById<View>(R.id.default_volume_minus).setOnClickListener {
+            level = (level - 1).coerceAtLeast(0)
+            valueView.text = level.toString()
+        }
+        content.findViewById<View>(R.id.default_volume_plus).setOnClickListener {
+            level = (level + 1).coerceAtMost(max)
+            valueView.text = level.toString()
+        }
+
+        // 存檔時不更動目前的音量，下一次回到前景才套用
+        AlertDialog.Builder(this)
+            .setTitle(R.string.default_volume_title)
+            .setView(content)
+            .setPositiveButton(R.string.default_volume_save) { _, _ -> settings.save(enabledBox.isChecked, level) }
+            .setNegativeButton(R.string.default_volume_cancel, null)
+            .show()
     }
 
     private fun adjustVolume(direction: Int) {
@@ -182,5 +259,8 @@ class MainActivity : Activity() {
     private companion object {
         /** AudioManager 裡的隱藏常數，音量變動時系統會送這個廣播。 */
         const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
+
+        const val NOTICE_HOLD_MS = 1500L
+        const val NOTICE_FADE_MS = 300L
     }
 }
