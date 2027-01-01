@@ -6,6 +6,4 @@
     <integer name="info_dimmed_opacity_percent">12</integer>
     <dimen name="ghost_icon_size">126dp</dimen>
     <dimen name="ghost_icon_margin">18dp</dimen>
-    <!-- 資訊區的文字要避開兩側的虛影 -->
-    <dimen name="info_text_side_margin">150dp</dimen>
 </resources>

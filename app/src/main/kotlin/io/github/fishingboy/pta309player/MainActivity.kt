@@ -104,7 +104,12 @@ class MainActivity : Activity() {
         zone.onHighlightChanged = { value ->
             zoneHighlight[index] = value
             val dimmed = resources.getInteger(R.integer.info_dimmed_opacity_percent) / 100f
-            infoText.alpha = 1f - (1f - dimmed) * maxOf(zoneHighlight[0], zoneHighlight[1])
+            val highlight = maxOf(zoneHighlight[0], zoneHighlight[1])
+            infoText.alpha = 1f - (1f - dimmed) * highlight
+            // 音量數字會疊在強調色塊上，灰字看不清楚，調音量時改用亮色
+            volumeView.setTextColor(
+                resources.getColor(if (highlight > 0f) R.color.text_primary else R.color.text_secondary)
+            )
         }
     }
 

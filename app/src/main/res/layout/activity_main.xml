@@ -18,7 +18,7 @@
         android:orientation="horizontal">
 
         <!-- 資訊區疊兩層：底下是左右各半的音量觸控區，上面是不攔截觸控的文字。
-             文字在上層才不會被虛影或按下的色塊蓋住。 -->
+             文字在上層、用整個寬度，喇叭虛影只是襯在文字後面。 -->
         <FrameLayout
             android:id="@+id/info_panel"
             android:layout_width="match_parent"
@@ -58,32 +58,32 @@
                 android:layout_height="match_parent"
                 android:orientation="vertical"
                 android:paddingBottom="10dp"
-                android:paddingLeft="20dp"
-                android:paddingRight="20dp"
+                android:paddingLeft="30dp"
+                android:paddingRight="30dp"
                 android:paddingTop="4dp">
 
                 <LinearLayout
                     android:id="@+id/info_text"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_marginLeft="@dimen/info_text_side_margin"
-                    android:layout_marginRight="@dimen/info_text_side_margin"
                     android:layout_weight="1"
                     android:gravity="center"
                     android:orientation="vertical">
 
                     <TextView
                         android:id="@+id/clock"
+                        android:includeFontPadding="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:singleLine="true"
                         android:textColor="@color/accent"
-                        android:textSize="42sp"
+                        android:textSize="48sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/title"
+                        android:includeFontPadding="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="marquee"
@@ -91,21 +91,23 @@
                         android:marqueeRepeatLimit="marquee_forever"
                         android:singleLine="true"
                         android:textColor="@color/text_primary"
-                        android:textSize="32sp"
+                        android:textSize="36sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/artist"
+                        android:includeFontPadding="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:singleLine="true"
                         android:textColor="@color/text_primary"
-                        android:textSize="21sp" />
+                        android:textSize="23sp" />
 
                     <TextView
                         android:id="@+id/album"
+                        android:includeFontPadding="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"

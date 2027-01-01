@@ -172,11 +172,8 @@ class IconButton @JvmOverloads constructor(
         val alignRight = icon == Icon.VOLUME_UP
         val centerX = ghostIconMargin + ghostIconSize / 2f
         if (highlight > 0f) {
-            // 跟下排的按鈕一樣的圓角色塊，圍住圖示；下緣停在進度條上方
-            val inset = GHOST_BUTTON_INSET_DP * density
-            val buttonWidth = ghostIconMargin * 2 + ghostIconSize - inset * 2
-            val left = if (alignRight) width - inset - buttonWidth else inset
-            bounds.set(left, inset, left + buttonWidth, height * GHOST_BUTTON_BOTTOM)
+            // 跟下排的按鈕一樣的圓角色塊，佔滿這半邊
+            bounds.set(0f, 0f, width.toFloat(), height.toFloat())
             backgroundPaint.color = pressedColor
             backgroundPaint.alpha = (255 * highlight).toInt()
             val radius = 12 * density
@@ -273,8 +270,6 @@ class IconButton @JvmOverloads constructor(
         const val REPEAT_DELAY_MS = 450L
         const val REPEAT_INTERVAL_MS = 150L
         const val GHOST_ICON_CENTER_Y = 0.42f
-        const val GHOST_BUTTON_INSET_DP = 10
-        const val GHOST_BUTTON_BOTTOM = 0.74f
 
         // 放開後先停一下再淡出。音量的圖示停久一點，連點時才不會一直閃
         const val BUTTON_HOLD_MS = 120L
