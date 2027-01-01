@@ -16,6 +16,7 @@ import android.widget.CheckBox
 import android.widget.ProgressBar
 import android.widget.TextView
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -26,6 +27,7 @@ import java.util.TimeZone
 class MainActivity : Activity() {
 
     private lateinit var clockView: TextView
+    private lateinit var dateView: TextView
     private lateinit var titleView: TextView
     private lateinit var artistView: TextView
     private lateinit var albumView: TextView
@@ -68,6 +70,7 @@ class MainActivity : Activity() {
         volumeControlStream = AudioManager.STREAM_MUSIC
 
         clockView = findViewById(R.id.clock)
+        dateView = findViewById(R.id.date)
         titleView = findViewById(R.id.title)
         artistView = findViewById(R.id.artist)
         albumView = findViewById(R.id.album)
@@ -150,9 +153,11 @@ class MainActivity : Activity() {
                 played?.clearColorFilter()
             }
             progressView.invalidate()
-            volumeView.setTextColor(
+            val bottomRowColor =
                 resources.getColor(if (highlight > 0f) R.color.text_primary else R.color.text_secondary)
-            )
+            volumeView.setTextColor(bottomRowColor)
+            // 日期在正中間，會有一半壓在色塊上
+            dateView.setTextColor(bottomRowColor)
         }
     }
 
@@ -223,6 +228,13 @@ class MainActivity : Activity() {
         // 換時區後要用新的時區格式化
         clockFormat.timeZone = TimeZone.getDefault()
         clockView.text = clockFormat.format(Date())
+
+        // 星期用固定的對照表，車機的系統語言不是中文時也不會變成英文
+        val today = Calendar.getInstance()
+        val weekday = WEEKDAYS[today.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY]
+        dateView.setTextIfChanged(
+            "${today.get(Calendar.MONTH) + 1}月${today.get(Calendar.DAY_OF_MONTH)}日 $weekday"
+        )
     }
 
     private fun renderTrack() {
@@ -268,6 +280,8 @@ class MainActivity : Activity() {
     private companion object {
         /** AudioManager 裡的隱藏常數，音量變動時系統會送這個廣播。 */
         const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
+
+        val WEEKDAYS = arrayOf("週日", "週一", "週二", "週三", "週四", "週五", "週六")
 
         const val NOTICE_HOLD_MS = 1500L
         const val NOTICE_FADE_MS = 300L

@@ -125,29 +125,40 @@
                     android:max="1000"
                     android:progressDrawable="@drawable/progress_bar" />
 
-                <LinearLayout
+                <!-- 三段文字疊放：播放時間靠左、日期置中、音量靠右。
+                     用 FrameLayout 日期才會固定在正中間，不被左右兩段的寬度推擠。 -->
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:orientation="horizontal">
+                    android:layout_marginTop="4dp">
 
                     <TextView
                         android:id="@+id/time"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
+                        android:layout_gravity="left"
                         android:singleLine="true"
                         android:textColor="@color/text_primary"
+                        android:textSize="19sp" />
+
+                    <TextView
+                        android:id="@+id/date"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:singleLine="true"
+                        android:textColor="@color/text_secondary"
                         android:textSize="19sp" />
 
                     <TextView
                         android:id="@+id/volume"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_gravity="right"
                         android:singleLine="true"
                         android:textColor="@color/text_secondary"
                         android:textSize="19sp" />
-                </LinearLayout>
+                </FrameLayout>
             </LinearLayout>
 
             <!-- 調音量時浮在正中間的大數字，平常看不見。下方留白讓它落在進度條上面那塊的中央 -->
