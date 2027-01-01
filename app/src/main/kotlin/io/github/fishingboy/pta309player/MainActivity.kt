@@ -5,6 +5,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.PorterDuff
+import android.graphics.drawable.LayerDrawable
 import android.media.AudioManager
 import android.os.Bundle
 import android.view.View
@@ -111,6 +113,15 @@ class MainActivity : Activity() {
             // 目前音量用大字浮在中間，跟喇叭圖示一起出現、一起淡出
             volumeBigView.alpha = highlight
             // 音量數字會疊在強調色塊上，灰字看不清楚，調音量時改用亮色
+            // 進度條已播放的那段和色塊同色，疊在一起會看不見，調音量時改成白色
+            val played = (progressView.progressDrawable as? LayerDrawable)
+                ?.findDrawableByLayerId(android.R.id.progress)
+            if (highlight > 0f) {
+                played?.setColorFilter(resources.getColor(R.color.text_primary), PorterDuff.Mode.SRC_IN)
+            } else {
+                played?.clearColorFilter()
+            }
+            progressView.invalidate()
             volumeView.setTextColor(
                 resources.getColor(if (highlight > 0f) R.color.text_primary else R.color.text_secondary)
             )
