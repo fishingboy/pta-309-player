@@ -20,3 +20,6 @@ captures/
 # 作業系統
 .DS_Store
 Thumbs.db
+
+# 從車機帶回來的探測報告與原廠程式，不進版控
+pta309-probe/
