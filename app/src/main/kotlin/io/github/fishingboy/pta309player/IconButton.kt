@@ -164,12 +164,25 @@ class IconButton @JvmOverloads constructor(
     }
 
     /**
-     * 虛影樣式：平常只有一個很淡的圖示，靠在外側；按下時圖示變成實體，放開後淡回虛影。
+     * 虛影樣式：平常只有一個很淡的圖示，靠在外側；按下時圖示變成實體，
+     * 並在圖示後面浮出和下排按鈕一樣的圓角強調色塊，放開後一起淡回虛影。
      * 音量加靠右，其餘靠左。
      */
     private fun drawGhost(canvas: Canvas) {
         val alignRight = icon == Icon.VOLUME_UP
         val centerX = ghostIconMargin + ghostIconSize / 2f
+        if (highlight > 0f) {
+            // 跟下排的按鈕一樣的圓角色塊，圍住圖示；下緣停在進度條上方
+            val inset = GHOST_BUTTON_INSET_DP * density
+            val buttonWidth = ghostIconMargin * 2 + ghostIconSize - inset * 2
+            val left = if (alignRight) width - inset - buttonWidth else inset
+            bounds.set(left, inset, left + buttonWidth, height * GHOST_BUTTON_BOTTOM)
+            backgroundPaint.color = pressedColor
+            backgroundPaint.alpha = (255 * highlight).toInt()
+            val radius = 12 * density
+            canvas.drawRoundRect(bounds, radius, radius, backgroundPaint)
+            backgroundPaint.alpha = 255
+        }
         canvas.save()
         // 略高於正中，讓出下方的進度條
         canvas.translate(if (alignRight) width - centerX else centerX, height * GHOST_ICON_CENTER_Y)
@@ -260,6 +273,8 @@ class IconButton @JvmOverloads constructor(
         const val REPEAT_DELAY_MS = 450L
         const val REPEAT_INTERVAL_MS = 150L
         const val GHOST_ICON_CENTER_Y = 0.42f
+        const val GHOST_BUTTON_INSET_DP = 10
+        const val GHOST_BUTTON_BOTTOM = 0.74f
 
         // 放開後先停一下再淡出。音量的圖示停久一點，連點時才不會一直閃
         const val BUTTON_HOLD_MS = 120L
