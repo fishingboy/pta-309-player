@@ -2,7 +2,7 @@
 
 給 ASUKA PTA-309D 車機用的播放控制 app。手機用藍牙連上車機播音樂或 YouTube 時，在車機螢幕上用特大按鈕控制：上一首、播放／暫停、下一首、音量加減，中間顯示目前播放的資訊。車機的 Android 版本太舊，市面上的 app 多半裝不起來，所以自己寫。
 
-> 狀態：**可以用了**。控制方法已在實車上確認有效（2027-01-01），目前的版本是第一版正式的控制畫面。
+> 狀態：**可以用了**。目前的版本是 0.8.0，下面列的功能都在實車上確認過（2027-01-02）。
 
 ## 目標裝置
 
@@ -37,7 +37,7 @@ Android 版本與解析度來自車機上 Car Launcher 的「關於」畫面（2
 
 ![調整音量時：右半邊變成藍色的音量加按鈕，中間顯示大字的音量數字](docs/screenshot-volume.png)
 
-截圖來自 Android 4.2.2 模擬器（1024×600），曲目是範例資料；模擬器的音量上限是 15，實車是 30。
+截圖來自 Android 4.2.2 模擬器（1024×600），曲目是範例資料；模擬器的音量上限是 15，實車是 30。圖上的時間與日期是模擬器的（格林威治時間），不是截圖當下的本地時間。
 
 設計原則：
 
@@ -60,12 +60,25 @@ Android 4.2.2 沒有公開的方法可以控制藍牙來源的播放，而這台
 | 播放、暫停、上一首、下一首 | `getInstance(context)` 取得控制物件，呼叫 `sendAvrcpCommand(int)`：1 播放、2 暫停、3 上一首、4 下一首 |
 | 歌名、歌手、專輯 | 接收廣播 `…AvrcpCtPlayerUtility.action.ACTION_MEDIA_DATA_UPDATE` |
 | 進度與播放狀態 | 接收廣播 `…AvrcpCtPlayerUtility.action.ACTION_PLAYBACK_DATA_UPDATE`，約每秒一次 |
+| 播放狀態（另一個來源） | 接收廣播 `android.bluetooth.profilemanager.action.PROFILE_CHANGED`，藍牙音訊（`Bluetooth_A2DP_SINK`）的狀態是 15 時表示正在播放 |
 | 開始與停止回報 | 畫面回到前景時呼叫 `notifyResume()`，離開時呼叫 `notifyRevoke()` |
 | 音量 | Android 標準的 `AudioManager.adjustStreamVolume` |
 
 這些介面是在車機上跑探測版、再分析原廠藍牙程式找出來的。探測版的程式留在 `probe/bluetooth-control` 分支。
 
 因為用的是車機廠商的介面，這個 app 只適用於這台車機，或其他同樣採用 AutoChips 藍牙程式的機種。
+
+## 規格文件
+
+畫面與行為的細節寫在 `openspec/specs/`，用 [OpenSpec](https://github.com/Fission-AI/OpenSpec) 管理：
+
+| 規格 | 內容 |
+| --- | --- |
+| `control-screen` | 控制畫面：按鈕配置、時鐘、日期與星期、曲目資訊、音量觸控區 |
+| `bluetooth-playback-control` | 透過車機原廠的藍牙介面送出指令、取得曲目與播放狀態 |
+| `default-volume` | 預設音量：什麼時候套用、怎麼設定 |
+
+每次改動的提案、設計與任務清單留在 `openspec/changes/archive/`。
 
 ## 技術選擇
 
