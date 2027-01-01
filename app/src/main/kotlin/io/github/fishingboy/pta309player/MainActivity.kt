@@ -1,57 +1,66 @@
 package io.github.fishingboy.pta309player
 
 import android.app.Activity
-import android.os.Build
+import android.content.Intent
 import android.os.Bundle
-import android.os.Environment
-import android.util.DisplayMetrics
+import android.view.View
+import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
-import java.io.File
 
-/**
- * 專案骨架階段的畫面：顯示車機的裝置資訊與儲存路徑，
- * 用來確認 APK 裝得上車機，並查出音樂檔可能放在哪裡。
- * 之後會換成播放畫面。
- */
+/** 主畫面：五顆大按鈕加中間的曲目資訊。目前顯示的是假資料。 */
 class MainActivity : Activity() {
+
+    private lateinit var playPauseButton: IconButton
+    private lateinit var titleView: TextView
+    private lateinit var artistView: TextView
+    private lateinit var albumView: TextView
+    private lateinit var coverView: ImageView
+    private lateinit var progressBar: ProgressBar
+    private lateinit var timeView: TextView
+    private lateinit var statusView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        findViewById<TextView>(R.id.device_info).text = buildDeviceInfo()
-    }
 
-    private fun buildDeviceInfo(): String {
-        val metrics = DisplayMetrics()
-        @Suppress("DEPRECATION")
-        windowManager.defaultDisplay.getRealMetrics(metrics)
+        playPauseButton = findViewById(R.id.button_play_pause)
+        titleView = findViewById(R.id.title)
+        artistView = findViewById(R.id.artist)
+        albumView = findViewById(R.id.album)
+        coverView = findViewById(R.id.cover)
+        progressBar = findViewById(R.id.progress)
+        timeView = findViewById(R.id.time)
+        statusView = findViewById(R.id.status)
 
-        val lines = mutableListOf(
-            "版本：${BuildConfig.VERSION_NAME}",
-            "Android：${Build.VERSION.RELEASE}（API ${Build.VERSION.SDK_INT}）",
-            "裝置：${Build.MANUFACTURER} ${Build.MODEL}",
-            "螢幕：${metrics.widthPixels}×${metrics.heightPixels}，密度 ${metrics.density}（${metrics.densityDpi} dpi）",
-            "",
-            "儲存路徑：",
+        // 跑馬燈只在 TextView 被選取時才會動
+        titleView.isSelected = true
+        coverView.setImageDrawable(
+            NoteDrawable(
+                resources.getColor(R.color.cover_placeholder),
+                resources.getColor(R.color.text_secondary),
+            ),
         )
-        lines += storageCandidates().map { dir ->
-            val state = when {
-                !dir.exists() -> "不存在"
-                !dir.canRead() -> "無法讀取"
-                else -> "可讀，${dir.list()?.size ?: 0} 個項目"
-            }
-            "  ${dir.path}　$state"
+
+        playPauseButton.setOnClickListener {
+            playPauseButton.icon =
+                if (playPauseButton.icon == IconButton.Icon.PLAY) IconButton.Icon.PAUSE else IconButton.Icon.PLAY
         }
-        return lines.joinToString("\n")
+
+        findViewById<View>(R.id.info_panel).setOnLongClickListener {
+            startActivity(Intent(this, DeviceInfoActivity::class.java))
+            true
+        }
+
+        showPlaceholderTrack()
     }
 
-    /** 系統回報的外部儲存空間，加上車機常見的 USB 與 SD 卡掛載點。 */
-    private fun storageCandidates(): List<File> {
-        @Suppress("DEPRECATION")
-        val primary = Environment.getExternalStorageDirectory()
-        val mountRoots = listOf("/mnt", "/storage")
-            .map(::File)
-            .flatMap { it.listFiles()?.filter(File::isDirectory) ?: emptyList() }
-        return (listOf(primary) + mountRoots).distinctBy { it.path }.sortedBy { it.path }
+    private fun showPlaceholderTrack() {
+        titleView.text = "這是一首歌名很長、用來確認跑馬燈會不會動的範例歌曲"
+        artistView.text = "範例演出者"
+        albumView.text = "範例專輯"
+        progressBar.progress = 340
+        timeView.text = "1:23 / 4:05"
+        statusView.text = "3 / 120"
     }
 }

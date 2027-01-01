@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PTA-309 Player</string>
+    <string name="device_info_title">裝置資訊</string>
+
+    <string name="button_previous">上一首</string>
+    <string name="button_next">下一首</string>
+    <string name="button_play_pause">播放／暫停</string>
+    <string name="button_volume_down">音量 −</string>
+    <string name="button_volume_up">音量 +</string>
+    <string name="cover_description">專輯封面</string>
 </resources>

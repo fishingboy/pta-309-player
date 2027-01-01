@@ -3,6 +3,7 @@
 
     <application
         android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:theme="@style/AppTheme">
 
@@ -16,6 +17,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".DeviceInfoActivity"
+            android:exported="false"
+            android:label="@string/device_info_title"
+            android:screenOrientation="landscape" />
     </application>
 
 </manifest>
