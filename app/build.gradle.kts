@@ -12,8 +12,8 @@ android {
         minSdk = 17
         // 跟車機同一版，行為最單純；這個 app 只側載到這台車機，不上架
         targetSdk = 17
-        versionCode = 8
-        versionName = "0.8.0"
+        versionCode = 9
+        versionName = "0.8.1"
     }
 
     buildFeatures {

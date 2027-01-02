@@ -35,6 +35,7 @@ class MainActivity : Activity() {
     private lateinit var timeView: TextView
     private lateinit var volumeView: TextView
     private lateinit var volumeBigView: TextView
+    private lateinit var volumeIcon: SpeakerDrawable
     private lateinit var playPauseButton: IconButton
     private lateinit var infoText: View
     private val zoneHighlight = FloatArray(2)
@@ -78,6 +79,12 @@ class MainActivity : Activity() {
         timeView = findViewById(R.id.time)
         volumeView = findViewById(R.id.volume)
         volumeBigView = findViewById(R.id.volume_big)
+        // 「音量」兩個字用喇叭圖示代替，大小跟著字級走
+        volumeIcon = SpeakerDrawable(Math.round(volumeView.textSize * VOLUME_ICON_HEIGHT_RATIO))
+        volumeIcon.color = volumeView.currentTextColor
+        volumeIcon.setBounds(0, 0, volumeIcon.intrinsicWidth, volumeIcon.intrinsicHeight)
+        volumeView.setCompoundDrawables(volumeIcon, null, null, null)
+        volumeView.compoundDrawablePadding = Math.round(volumeView.textSize * VOLUME_ICON_GAP_RATIO)
         playPauseButton = findViewById(R.id.button_play_pause)
         infoText = findViewById(R.id.info_text)
         // 跑馬燈只在 TextView 被選取時才會動
@@ -156,6 +163,7 @@ class MainActivity : Activity() {
             val bottomRowColor =
                 resources.getColor(if (highlight > 0f) R.color.text_primary else R.color.text_secondary)
             volumeView.setTextColor(bottomRowColor)
+            volumeIcon.color = bottomRowColor
             // 日期在正中間，會有一半壓在色塊上
             dateView.setTextColor(bottomRowColor)
         }
@@ -260,6 +268,7 @@ class MainActivity : Activity() {
             audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
         )
         volumeBigView.text = level.toString()
+        volumeIcon.silent = level == 0
     }
 
     /** 文字沒變就不重設，否則每秒一次的進度更新會讓跑馬燈一直從頭開始。 */
@@ -282,6 +291,10 @@ class MainActivity : Activity() {
         const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
 
         val WEEKDAYS = arrayOf("週日", "週一", "週二", "週三", "週四", "週五", "週六")
+
+        /** 音量圖示的高度與它和數字的間距，都以字級的倍數表示。 */
+        const val VOLUME_ICON_HEIGHT_RATIO = 0.9f
+        const val VOLUME_ICON_GAP_RATIO = 0.35f
 
         const val NOTICE_HOLD_MS = 1500L
         const val NOTICE_FADE_MS = 300L

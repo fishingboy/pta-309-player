@@ -2,7 +2,7 @@
 
 給 ASUKA PTA-309D 車機用的播放控制 app。手機用藍牙連上車機播音樂或 YouTube 時，在車機螢幕上用特大按鈕控制：上一首、播放／暫停、下一首、音量加減，中間顯示目前播放的資訊。車機的 Android 版本太舊，市面上的 app 多半裝不起來，所以自己寫。
 
-> 狀態：**可以用了**。目前的版本是 0.8.0，下面列的功能都在實車上確認過（2027-01-02）。各版本更新了什麼見 [RELEASE.md](RELEASE.md)。
+> 狀態：**可以用了**。目前的版本是 0.8.1，下面列的功能除了 0.8.1 的音量圖示以外，都在實車上確認過（2027-01-02）。各版本更新了什麼見 [RELEASE.md](RELEASE.md)。
 
 ## 目標裝置
 
@@ -112,7 +112,7 @@ gradlew assembleDebug
 
 沒有裝獨立的 JDK 時，先把 `JAVA_HOME` 指到 Android Studio 內附的 JDK（Windows 預設在 `C:\Program Files\Android\Android Studio\jbr`）。
 
-APK 產生在 `app/build/dist/pta-309-player-<版本號>.apk`（例如 `pta-309-player-0.8.0.apk`）。
+APK 產生在 `app/build/dist/pta-309-player-<版本號>.apk`（例如 `pta-309-player-0.8.1.apk`）。
 
 ### 安裝到車機
 
