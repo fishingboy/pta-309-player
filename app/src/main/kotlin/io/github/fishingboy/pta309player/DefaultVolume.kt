@@ -19,6 +19,17 @@ object DefaultVolume {
         return if (current > limit) limit else null
     }
 
+    /**
+     * 音量圖示要畫幾道聲波：靜音 0 道，不超過預設音量 1 道，超過預設音量 2 道。
+     * 預設音量沒開或沒設定過時沒有基準可以比，只要有聲音就是 2 道。
+     */
+    fun waves(enabled: Boolean, level: Int, current: Int, max: Int): Int = when {
+        current <= 0 -> 0
+        !enabled || level < 0 -> 2
+        current <= level.coerceIn(0, max) -> 1
+        else -> 2
+    }
+
     class Settings(context: Context) {
         private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 

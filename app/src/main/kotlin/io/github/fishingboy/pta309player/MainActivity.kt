@@ -222,7 +222,11 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.default_volume_title)
             .setView(content)
-            .setPositiveButton(R.string.default_volume_save) { _, _ -> settings.save(enabledBox.isChecked, level, sourceSwitchBox.isChecked) }
+            .setPositiveButton(R.string.default_volume_save) { _, _ ->
+                settings.save(enabledBox.isChecked, level, sourceSwitchBox.isChecked)
+                // 音量圖示的聲波數量是和預設音量比出來的，設定改了要重畫
+                renderVolume()
+            }
             .setNegativeButton(R.string.default_volume_cancel, null)
             .show()
     }
@@ -268,7 +272,13 @@ class MainActivity : Activity() {
             audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
         )
         volumeBigView.text = level.toString()
-        volumeIcon.silent = level == 0
+        val settings = DefaultVolume.Settings(this)
+        volumeIcon.waves = DefaultVolume.waves(
+            settings.enabled,
+            settings.level,
+            level,
+            audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+        )
     }
 
     /** 文字沒變就不重設，否則每秒一次的進度更新會讓跑馬燈一直從頭開始。 */

@@ -9,7 +9,7 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 
 /**
- * 音量數字前面的小圖示：喇叭加兩道聲波，音量是 0 時只有喇叭。
+ * 音量數字前面的小圖示：喇叭加上零到兩道聲波，聲波的數量表示音量的大小。
  * 喇叭本體和音量觸控區的虛影是同一組座標，兩個圖示看起來才是同一套。
  * 用 Canvas 畫是因為 API 17 沒有向量圖，顏色也要能跟著數字換。
  */
@@ -33,8 +33,8 @@ class SpeakerDrawable(height: Int) : Drawable() {
             }
         }
 
-    /** 音量是 0 時不畫聲波，只剩喇叭。圖示佔的寬度不變，數字才不會跟著移動。 */
-    var silent = false
+    /** 要畫幾道聲波，0 到 2。不管幾道，圖示佔的寬度都不變，數字才不會跟著移動。 */
+    var waves = WAVES.size
         set(value) {
             if (field != value) {
                 field = value
@@ -68,9 +68,9 @@ class SpeakerDrawable(height: Int) : Drawable() {
         cone.close()
         canvas.drawPath(cone, fill)
 
-        if (silent) return
         stroke.strokeWidth = WAVE_WIDTH * scale
-        for ((radius, halfAngle) in WAVES) {
+        for (i in 0 until waves.coerceIn(0, WAVES.size)) {
+            val (radius, halfAngle) = WAVES[i]
             // 圓心在喇叭口後面一點的圓弧，開口朝右，上下各張開 halfAngle 度
             arc.set(x(WAVE_CENTER_X - radius), y(-radius), x(WAVE_CENTER_X + radius), y(radius))
             canvas.drawArc(arc, -halfAngle, halfAngle * 2, false, stroke)
@@ -99,7 +99,7 @@ class SpeakerDrawable(height: Int) : Drawable() {
         const val WAVE_CENTER_X = -0.07f
         const val WAVE_WIDTH = 0.09f
 
-        /** 兩道聲波各自的半徑與張開的角度。 */
+        /** 兩道聲波各自的半徑與張開的角度，由內到外。 */
         val WAVES = arrayOf(0.22f to 47f, 0.42f to 50f)
     }
 }
